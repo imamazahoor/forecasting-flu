@@ -16,12 +16,11 @@ Before their weekly planning meeting, a planner opens the dashboard and sees:
 
 With that, they can decide whether to move up a staffing or bed-capacity review.
 
-This is the final project for a graduate Time Series Forecasting course
-(pitched in a Shark Tank-style presentation).
+This is the final project for a graduate Time Series Forecasting course.
 
 ## Where we are
 
-Right now we are doing the **analysis and modeling**. The dashboard comes later.
+Right now we are doing the **analysis and modeling**..
 
 | Part | Topic | Notebook | Write-up | Status |
 |---|---|---|---|---|
