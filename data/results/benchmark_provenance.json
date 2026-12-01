@@ -1,0 +1,15 @@
+{
+  "hub": "cdcepi/FluSight-forecast-hub",
+  "commit": "18f68c23af1926e4808ee703221bea9fcb8befd6",
+  "requested_release": "v1.2.0",
+  "local_archive": false,
+  "archive_complete": true,
+  "files_inspected": 110,
+  "target": "wk inc flu prop ed visits",
+  "coverage_threshold": 0.75,
+  "truth": "data/raw/flusight_target_ed_visits_prop.csv",
+  "model_filter": [
+    "FluSight-ensemble",
+    "FluSight-baseline"
+  ]
+}

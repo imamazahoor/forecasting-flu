@@ -16,11 +16,7 @@ Before their weekly planning meeting, a planner opens the dashboard and sees:
 
 With that, they can decide whether to move up a staffing or bed-capacity review.
 
-This is the final project for a graduate Time Series Forecasting course.
-
-## Where we are
-
-Right now we are doing the **analysis and modeling**..
+## Analysis and Modeling 
 
 | Part | Topic | Notebook | Write-up | Status |
 |---|---|---|---|---|
@@ -28,8 +24,8 @@ Right now we are doing the **analysis and modeling**..
 | 2 | Data cleaning and EDA | [notebooks/02_cleaning_and_eda.ipynb](notebooks/02_cleaning_and_eda.ipynb) | [docs/02_cleaning_and_eda.md](docs/02_cleaning_and_eda.md) | Done |
 | 3 | Preprocessing (stationarity, autocorrelation, features) | [notebooks/03_preprocessing.ipynb](notebooks/03_preprocessing.ipynb) | [docs/03_preprocessing.md](docs/03_preprocessing.md) | Done |
 | 4 | Modeling (ETS, ARIMA family, machine learning) | [notebooks/04_modeling.ipynb](notebooks/04_modeling.ipynb) | [docs/04_modeling.md](docs/04_modeling.md) | Done |
-| 5 | Backtesting and benchmarking against CDC FluSight | - | - | Next |
-| 6 | Scenarios and product insights (optional) | - | - | Planned |
+| 5 | Backtesting and benchmarking against CDC FluSight | [notebooks/05a_backtesting.ipynb](notebooks/05a_backtesting.ipynb), [notebooks/05b_benchmarking.ipynb](notebooks/05b_benchmarking.ipynb) | [docs/05a_backtesting.md](docs/05a_backtesting.md), [docs/05b_benchmarking.md](docs/05b_benchmarking.md) | Done |
+| 6 | Scenarios and product insights (optional) | [notebooks/06_scenarios_and_product_insights.md](notebooks/06_scenarios_and_product_insights.md) | [docs/06_scenarios_and_product_insights.md](docs/06_scenarios_and_product_insights.md) | Done |
 
 Each part has a notebook (code + explanations) and a short markdown write-up in
 `docs/` with the steps and findings.
@@ -49,7 +45,7 @@ The notebooks turn these into two files in `data/processed/`:
 
 **What we forecast:** the weekly percent of ED visits due to flu, 1-4 weeks ahead.
 
-**Our models (so far):** we tested about 20 models. The best three are a ridge
+**Our models:** we tested about 20 models. The best three are a ridge
 regression and a LightGBM model (both learn from all states at once) and a
 classic ARIMA model. Their average (the "consensus") was the most accurate in
 our validation season, about 32% better than simply repeating last week's number.

@@ -1,0 +1,24 @@
+{
+    "schema_version": "https://raw.githubusercontent.com/hubverse-org/schemas/main/v6.0.0/admin-schema.json",
+    "name": "US CDC FluSight",
+    "maintainer": "US CDC",
+    "contact": {
+        "name": "Rebecca Borchering",
+        "email": "xhq2@cdc.gov"
+    },
+    "repository": {
+        "host": "github",
+        "owner": "cdcepi",
+        "name": "FluSight-forecast-hub"
+    },
+    "file_format": ["csv", "parquet"],
+    "timezone": "US/Eastern",
+    "cloud": {
+        "enabled": true,
+        "host": {
+          "name": "aws",
+          "storage_service": "s3",
+          "storage_location": "cdcepi-flusight-forecast-hub"
+        }
+    }
+}
