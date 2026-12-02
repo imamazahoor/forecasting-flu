@@ -96,10 +96,10 @@ function EDTrend({ trend }: { trend: ReturnType<typeof edSurveillanceAsOf>['tren
   </figure>
 }
 
-export function SurveillancePanel({ dataset, reference }: { dataset: EDDataset; reference: string }) {
+export function SurveillancePanel({ dataset, reference, title = 'Latest updates' }: { dataset: EDDataset; reference: string; title?: string }) {
   const { current, previous, delta, previousWeek, trend, admissions, imputedAtReference } = edSurveillanceAsOf(dataset.actuals, reference)
   return <section id="surveillance" className="module">
-    <SectionHeading icon="news" title="Latest updates">Official reports and Pennsylvania flu activity through {displayDate(reference)}.</SectionHeading>
+    <SectionHeading icon="news" title={title}>Official reports and Pennsylvania flu activity through {displayDate(reference)}.</SectionHeading>
     <div className="news-grid surveillance-grid">
       <PublicHealthUpdates reference={reference} />
       <article className="panel surveillance-panel">
