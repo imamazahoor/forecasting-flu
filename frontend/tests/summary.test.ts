@@ -39,3 +39,30 @@ test('niceAxis rounds up to readable steps', () => {
   assert.deepEqual(niceAxis(13.47), { step: 5, top: 15 })
   assert.deepEqual(niceAxis(0.1), { step: 0.2, top: 0.6 })
 })
+
+import { agreementLabel, disagreementRatio, testPeriodEnd, times, whyAgreementMatters } from '../src/summary.ts'
+import { readFileSync } from 'node:fs'
+import type { EDDataset } from '../src/data.ts'
+const dataset: EDDataset = JSON.parse(readFileSync(new URL('../public/data/pennsylvania-ed.json', import.meta.url), 'utf8'))
+
+test('agreement labels', () => {
+  assert.equal(agreementLabel('Low disagreement').text, 'Models agree')
+  assert.equal(agreementLabel('Typical disagreement').text, 'Some disagreement')
+  assert.deepEqual(agreementLabel('High disagreement'), { text: 'Models disagree: plan for the high case', tone: 'warn' })
+  assert.equal(agreementLabel('Calibration period').tone, 'unknown')
+  assert.equal(agreementLabel(undefined).tone, 'unknown')
+})
+
+test('disagreement ratio for 2-week forecasts is about 22x', () => {
+  const ratio = disagreementRatio(dataset.reliability, 2)!
+  assert.equal(times(ratio), '22x')
+  assert.equal(times(4.04), '4x')
+  assert.equal(times(4.56), '4.6x')
+  assert.equal(disagreementRatio([], 2), null)
+  assert.match(whyAgreementMatters('warn', ratio), /^When the models disagreed in past seasons, misses were about 22x bigger than when they agreed\. Plan for the high case/)
+  assert.doesNotMatch(whyAgreementMatters('warn', null), /22x/)
+})
+
+test('test period ends with the 2025-26 season', () => {
+  assert.equal(testPeriodEnd(dataset.forecasts), '2026-10-03')
+})

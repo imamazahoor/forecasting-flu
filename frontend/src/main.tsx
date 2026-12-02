@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { WhatsComing } from './WhatsComing'
+import { HowSure } from './HowSure'
 import { EDTrackRecord } from './EDTrackRecord'
 import { EDHospitalScenario } from './EDHospitalScenario'
 import { loadEDData, type EDDataset, type EDHorizon } from './data'
@@ -60,6 +61,7 @@ function Dashboard({ dataset, tab }: { dataset: EDDataset; tab: TabId }) {
       revealed={revealed} onReveal={value => setRevealedFor(value ? reference : null)} />
     {tab === 'week' && <>
       <WhatsComing dataset={dataset} reference={reference} revealed={revealed} />
+      <HowSure dataset={dataset} reference={reference} />
       <EDHospitalScenario dataset={dataset} reference={reference} horizon={horizon} onHorizon={setHorizon} />
     </>}
     {tab === 'trust' && <p className="placeholder">Track record and historical replay.</p>}

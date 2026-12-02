@@ -61,3 +61,41 @@ export function niceAxis(max: number, ticks = 4) {
   const step = [1, 2, 2.5, 5, 10].map(m => m * magnitude).find(s => s >= raw)!
   return { step, top: Number((step * Math.ceil(Math.max(max, 0.5) / step)).toFixed(10)) }
 }
+
+export type Agreement = { text: string; tone: 'agree' | 'some' | 'warn' | 'unknown' }
+
+/** Map the exported, validation-calibrated agreement class to a plain label. */
+export function agreementLabel(exported: string | undefined): Agreement {
+  if (exported === 'Low disagreement') return { text: 'Models agree', tone: 'agree' }
+  if (exported === 'Typical disagreement') return { text: 'Some disagreement', tone: 'some' }
+  if (exported === 'High disagreement') return { text: 'Models disagree: plan for the high case', tone: 'warn' }
+  return { text: 'Not enough history to judge agreement', tone: 'unknown' }
+}
+
+type ReliabilityRow = Record<string, string | number | boolean | null>
+
+/** Average miss when models disagreed ÷ average miss when they agreed, for one horizon. */
+export function disagreementRatio(rows: ReliabilityRow[] | null | undefined, horizon: number) {
+  const mae = (agreement: string) => rows?.find(r => r.horizon === horizon && r.agreement === agreement)?.mae
+  const high = mae('High disagreement'), low = mae('Low disagreement')
+  return typeof high === 'number' && typeof low === 'number' && low > 0 ? high / low : null
+}
+
+/** "22x". Ratios under 10 keep one decimal. */
+export const times = (ratio: number) => `${ratio < 10 ? Number(ratio.toFixed(1)) : Math.round(ratio)}x`
+
+/**
+ * Last forecast target week in the held-out test seasons. Track-record numbers
+ * use outcomes up to here, so they are hidden when replaying an earlier week.
+ */
+export function testPeriodEnd(forecasts: { targetSeason: string; targetEndDate: string }[], lastTestSeason = '2025-26') {
+  return forecasts.reduce((end, row) => row.targetSeason === lastTestSeason && row.targetEndDate > end ? row.targetEndDate : end, '')
+}
+
+export function whyAgreementMatters(tone: Agreement['tone'], ratio: number | null) {
+  const measured = ratio == null ? '' : `When the models disagreed in past seasons, misses were about ${times(ratio)} bigger than when they agreed. `
+  if (tone === 'warn') return `${measured}Plan for the high case, not only the expected one.`
+  if (tone === 'some') return `${measured}The expected value is a reasonable guide, but check the high case.`
+  if (tone === 'agree') return `${measured}The expected value is a reasonable guide this week.`
+  return 'There were too few past forecasts at this point to judge how much to trust agreement.'
+}
