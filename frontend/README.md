@@ -41,6 +41,8 @@ Built for a hospital capacity planner deciding each week whether to move the sta
 - More ▾ → Original dashboard: the earlier four-section page (Forecast Comparison, Model Track Record, News & Surveillance, Hospital Scenario) in `src/classic/`, with its own scoped stylesheet. Old links such as `#forecast` or `#scenario` still open it.
 - Technical details: full score tables, surge and peak analyses, matched CDC benchmark, similar past periods, illustrative economic example.
 
+Type is Public Sans, self-hosted through `@fontsource/public-sans` (OFL licence), so no font requests leave the site. Layout follows public-service design patterns: a direct answer to the planner's question, numbered step sections, status tags and warning text, and a high-visibility focus style.
+
 Sentence and label logic lives in `src/summary.ts` (tested in `tests/summary.test.ts`); scenario maths stays in `src/scenario.ts`.
 
 The shared forecast origin controls date-dependent panels. Aggregate evaluation remains retrospective. Future observed outcomes in the forecast chart are hidden until revealed. Historical data may have been revised; original release availability is not verified. CDC comparisons are retrospective vs real-time submissions. Hospital estimates assume statewide share applies locally and are not validated hospital-level forecasts.

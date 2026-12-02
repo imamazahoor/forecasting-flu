@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { WhatsComing } from './WhatsComing'
 import { HowSure } from './HowSure'
 import { MyER, exampleInputs, type ERInputs } from './MyER'
-import { CueBand } from './CueBand'
+import { DecisionPanel } from './DecisionPanel'
 import { Trust } from './Trust'
 import { EconomicExample } from './EconomicExample'
 import { EDTrackRecord } from './EDTrackRecord'
@@ -11,6 +11,9 @@ import { SurveillancePanel } from './SurveillancePanel'
 import { ClassicDashboard, classicSections } from './classic/ClassicDashboard'
 import { loadEDData, type EDDataset, type EDHorizon } from './data'
 import { displayDate } from './ui'
+import '@fontsource/public-sans/400.css'
+import '@fontsource/public-sans/700.css'
+import '@fontsource/public-sans/800.css'
 import './styles.css'
 
 const tabs = [
@@ -26,9 +29,9 @@ const tabFor = (hash: string): TabId =>
   classicIds.includes(hash) ? 'classic' : tabs.some(t => t.id === hash) ? hash as TabId : 'week'
 
 function Logo() {
-  return <svg className="logo" width="30" height="22" viewBox="0 0 30 22" aria-hidden="true" focusable="false">
-    <path d="M2 18 L9 14 L14 15.5 L20 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="25" cy="4.5" r="3.6" className="logo-dot" />
+  // Three weekly bars, the last one raised: a "cue" that something is changing.
+  return <svg className="logo" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+    <rect x="1" y="12" width="5" height="9" /><rect x="8.5" y="8" width="5" height="13" /><rect className="logo-cue" x="16" y="2" width="5" height="19" />
   </svg>
 }
 
@@ -106,7 +109,7 @@ function Dashboard({ dataset, tab }: { dataset: EDDataset; tab: TabId }) {
       <ClassicDashboard dataset={dataset} reference={reference} onReference={setReference} horizon={horizon} onHorizon={setHorizon} />
     </> : <div className="flucue">
       {tab === 'week' && <>
-        <CueBand dataset={dataset} reference={reference} inputs={inputs} />
+        <DecisionPanel dataset={dataset} reference={reference} inputs={inputs} />
         <div className="wrap">
           <WhatsComing dataset={dataset} reference={reference} revealed={revealed} />
           <HowSure dataset={dataset} reference={reference} />
@@ -151,8 +154,7 @@ function App() {
   return <>
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
     <header className="masthead"><div className="wrap masthead-inner">
-      <a className="wordmark" href="#week" aria-label="FluCue home"><Logo /><span className="wm-flu">Flu</span><span className="wm-cue">Cue</span></a>
-      <span className="tagline">Flu outlook for Pennsylvania ERs</span>
+      <a className="wordmark" href="#week" aria-label="FluCue: weekly flu outlook for Pennsylvania ERs. Home"><Logo />FluCue</a>
       {dataset && <nav className="tabs" aria-label="Sections">{tabs.map(item =>
         <a key={item.id} href={`#${item.id}`} aria-current={tab === item.id ? 'page' : undefined}>
           <span className="tab-long">{item.label}</span><span className="tab-short" aria-hidden="true">{item.short}</span></a>)}
