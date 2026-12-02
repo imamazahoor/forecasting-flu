@@ -93,6 +93,8 @@ details[open] > summary { margin-bottom: .8rem; }
 .chart .tick { stroke: var(--rule); }
 .chart .axis { stroke: var(--grey-500); }
 .chart .label-strong { fill: var(--ink); font-weight: 600; }
+.legend-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; color: var(--grey-700); font-size: .94rem; margin-top: .3rem; }
+.legend-line svg:not(:first-child) { margin-left: 1rem; }
 
 /* Tables */
 .table-scroll { overflow-x: auto; }
