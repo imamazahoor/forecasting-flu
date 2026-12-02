@@ -123,7 +123,11 @@ export function thresholdLine(byWeek: EDScenario[][], threshold: number) {
   const below = crossings.filter(c => c.week == null).map(c => caseName(c.name).toLowerCase())
   const visits = `${threshold.toLocaleString('en-US')} visits`
   if (!over.length) return `No case reaches your threshold of ${visits} in the next ${byWeek.length} weeks.`
-  const list = join(over.map(c => `${caseName(c.name).toLowerCase()} case in week ${c.week}`))
+  const weeks = [...new Set(over.map(c => c.week!))]
+  const list = join(weeks.map(week => {
+    const names = over.filter(c => c.week === week).map(c => caseName(c.name).toLowerCase())
+    return `${join(names)} ${names.length === 1 ? 'case' : 'cases'} in week ${week}`
+  }))
   const rest = below.length ? ` The ${join(below)} ${below.length === 1 ? 'case stays' : 'cases stay'} below.` : ''
   return `Reaches your threshold of ${visits}: ${list}.${rest}`
 }

@@ -70,8 +70,8 @@ test('test period ends with the 2025-26 season', () => {
 import { calculateEDScenarios, planningInsight } from '../src/scenario.ts'
 import { caseName, erRecommendation, firstCrossings, thresholdLine } from '../src/summary.ts'
 
-const er = (threshold: number, weeklyED = 1500) => [1, 2, 3, 4].map(h => {
-  const f = dataset.forecasts.find(r => r.modelId === 'Ensemble (average of top 3)' && r.referenceDate === '2026-11-21' && r.horizon === h)!
+const er = (threshold: number, weeklyED = 1500, origin = '2026-11-21') => [1, 2, 3, 4].map(h => {
+  const f = dataset.forecasts.find(r => r.modelId === 'Ensemble (average of top 3)' && r.referenceDate === origin && r.horizon === h)!
   return calculateEDScenarios(f, { weeklyED, currentFluVisits: 0, admissionRate: 15, reviewThreshold: threshold })
 })
 
@@ -83,6 +83,8 @@ test('first crossings and threshold line for the example hospital', () => {
     'Reaches your threshold of 100 visits: stress case in week 2 and high case in week 4. The low and middle cases stay below.')
   assert.equal(thresholdLine(er(1000), 1000), 'No case reaches your threshold of 1,000 visits in the next 4 weeks.')
   assert.equal(caseName('Median'), 'Middle')
+  assert.equal(thresholdLine(er(100, 1500, '2025-01-25'), 100),
+    'Reaches your threshold of 100 visits: high and stress cases in week 1. The low and middle cases stay below.')
 })
 
 test('recommendation reuses the rule-based planning levels', () => {
