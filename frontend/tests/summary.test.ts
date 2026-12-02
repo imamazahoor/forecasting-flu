@@ -66,3 +66,30 @@ test('disagreement ratio for 2-week forecasts is about 22x', () => {
 test('test period ends with the 2025-26 season', () => {
   assert.equal(testPeriodEnd(dataset.forecasts), '2026-10-03')
 })
+
+import { calculateEDScenarios, planningInsight } from '../src/scenario.ts'
+import { caseName, erRecommendation, firstCrossings, thresholdLine } from '../src/summary.ts'
+
+const er = (threshold: number, weeklyED = 1500) => [1, 2, 3, 4].map(h => {
+  const f = dataset.forecasts.find(r => r.modelId === 'Ensemble (average of top 3)' && r.referenceDate === '2026-11-21' && r.horizon === h)!
+  return calculateEDScenarios(f, { weeklyED, currentFluVisits: 0, admissionRate: 15, reviewThreshold: threshold })
+})
+
+test('first crossings and threshold line for the example hospital', () => {
+  const byWeek = er(100)
+  assert.deepEqual(firstCrossings(byWeek), [
+    { name: 'Low', week: null }, { name: 'Median', week: null }, { name: 'High', week: 4 }, { name: 'Stress', week: 2 }])
+  assert.equal(thresholdLine(byWeek, 100),
+    'Reaches your threshold of 100 visits: stress case in week 2 and high case in week 4. The low and middle cases stay below.')
+  assert.equal(thresholdLine(er(1000), 1000), 'No case reaches your threshold of 1,000 visits in the next 4 weeks.')
+  assert.equal(caseName('Median'), 'Middle')
+})
+
+test('recommendation reuses the rule-based planning levels', () => {
+  assert.deepEqual(erRecommendation(er(100)), { level: 'High', week: 4,
+    text: 'The high case crosses your threshold in week 4. Consider an earlier capacity review.' })
+  assert.equal(erRecommendation(er(40)).text, 'The middle case crosses your threshold in week 1. Prioritize an operational review.')
+  assert.equal(erRecommendation(er(1000)).text, 'No case crosses your threshold in the next 4 weeks. Continue routine monitoring.')
+  // existing sentence logic unchanged
+  assert.match(planningInsight(er(100)[1]), /^The stress scenario reaches your planning threshold\. Review contingency planning options\.$/)
+})

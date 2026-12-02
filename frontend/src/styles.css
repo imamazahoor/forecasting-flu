@@ -106,12 +106,13 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 600; color: var(--g
 tbody th { font-weight: 600; }
 
 /* ER inputs and case cards */
-.inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 13rem)); gap: 1rem 1.5rem; }
+.inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 16rem)); gap: 1rem 1.5rem; align-items: end; }
 .inputs label { display: grid; gap: .3rem; color: var(--grey-700); font-size: .95rem; }
 .weeks { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--blue-700); width: fit-content; }
 .weeks button { border: 0; border-right: 1px solid var(--blue-700); background: #fff; color: var(--blue-700); padding: .35rem .9rem; font-weight: 600; }
 .weeks button:last-child { border-right: 0; }
 .weeks button[aria-pressed="true"] { background: var(--blue-700); color: #fff; }
+.weeks-date { font-weight: 400; }
 .cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
 .case { padding: .9rem 1rem 1rem 0; border-right: 1px solid var(--rule); display: grid; gap: .15rem; align-content: start; }
 .case + .case { padding-left: 1rem; }
@@ -198,6 +199,7 @@ tbody th { font-weight: 600; }
   nav { gap: 0 1rem; }
   .headline { font-size: 1.45rem; }
   .inputs { grid-template-columns: 1fr; }
+  .weeks-date { display: none; }
   .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case { border-bottom: 1px solid var(--rule); }
   .case:nth-child(2n) { border-right: 0; }

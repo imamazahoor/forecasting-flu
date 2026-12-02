@@ -99,3 +99,44 @@ export function whyAgreementMatters(tone: Agreement['tone'], ratio: number | nul
   if (tone === 'agree') return `${measured}The expected value is a reasonable guide this week.`
   return 'There were too few past forecasts at this point to judge how much to trust agreement.'
 }
+
+import { planningActions, planningLevel, type EDScenario } from './scenario.ts'
+
+/** Display name for a scenario row: the median is called "Middle" on screen. */
+export const caseName = (name: string) => name === 'Median' ? 'Middle' : name
+
+/** First week (1-based) in which each case reaches the threshold, or null. */
+export function firstCrossings(byWeek: EDScenario[][]) {
+  const names = byWeek[0]?.map(r => r.name) ?? []
+  return names.map(name => {
+    const index = byWeek.findIndex(rows => rows.find(r => r.name === name)?.reached)
+    return { name, week: index < 0 ? null : index + 1 }
+  })
+}
+
+const join = (items: string[]) => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+
+/** One line: does any case cross the threshold in the next weeks? */
+export function thresholdLine(byWeek: EDScenario[][], threshold: number) {
+  const crossings = firstCrossings(byWeek)
+  const over = crossings.filter(c => c.week != null).sort((a, b) => a.week! - b.week!)
+  const below = crossings.filter(c => c.week == null).map(c => caseName(c.name).toLowerCase())
+  const visits = `${threshold.toLocaleString('en-US')} visits`
+  if (!over.length) return `No case reaches your threshold of ${visits} in the next ${byWeek.length} weeks.`
+  const list = join(over.map(c => `${caseName(c.name).toLowerCase()} case in week ${c.week}`))
+  const rest = below.length ? ` The ${join(below)} ${below.length === 1 ? 'case stays' : 'cases stay'} below.` : ''
+  return `Reaches your threshold of ${visits}: ${list}.${rest}`
+}
+
+/**
+ * Recommendation from the existing rule (planningLevel): the most central case
+ * that crosses in any week, with the earliest week it does so.
+ */
+export function erRecommendation(byWeek: EDScenario[][]) {
+  for (const level of ['Median', 'High', 'Stress'] as const) {
+    const week = byWeek.findIndex(rows => planningLevel(rows) === level)
+    if (week >= 0) return { level, week: week + 1,
+      text: `The ${caseName(level).toLowerCase()} case crosses your threshold in week ${week + 1}. ${planningActions[level]}` }
+  }
+  return { level: null, week: null, text: `No case crosses your threshold in the next ${byWeek.length} weeks. ${planningActions.none}` }
+}

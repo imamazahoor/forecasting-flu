@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { WhatsComing } from './WhatsComing'
 import { HowSure } from './HowSure'
 import { EDTrackRecord } from './EDTrackRecord'
-import { EDHospitalScenario } from './EDHospitalScenario'
+import { MyER } from './MyER'
+import { EconomicExample } from './EconomicExample'
 import { loadEDData, type EDDataset, type EDHorizon } from './data'
 import { displayDate } from './ui'
 import { SurveillancePanel } from './SurveillancePanel'
@@ -62,12 +63,15 @@ function Dashboard({ dataset, tab }: { dataset: EDDataset; tab: TabId }) {
     {tab === 'week' && <>
       <WhatsComing dataset={dataset} reference={reference} revealed={revealed} />
       <HowSure dataset={dataset} reference={reference} />
-      <EDHospitalScenario dataset={dataset} reference={reference} horizon={horizon} onHorizon={setHorizon} />
+      <MyER dataset={dataset} reference={reference} horizon={horizon} onHorizon={setHorizon} />
     </>}
     {tab === 'trust' && <p className="placeholder">Track record and historical replay.</p>}
     {tab === 'updates' && <SurveillancePanel dataset={dataset} reference={reference} />}
-    {tab === 'technical' && <EDTrackRecord dataset={dataset} reference={reference} onReference={setReference}
-      onCase={(date, h) => { setReference(date); setHorizon(h) }} />}
+    {tab === 'technical' && <>
+      <EDTrackRecord dataset={dataset} reference={reference} onReference={setReference}
+        onCase={(date, h) => { setReference(date); setHorizon(h) }} />
+      <EconomicExample />
+    </>}
   </>
 }
 

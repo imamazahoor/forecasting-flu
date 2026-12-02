@@ -38,11 +38,23 @@ export function calculateEDScenarios(forecast: EDForecast, inputs: EDInputs, exp
     return {name,share,visits,change:visits-currentFluVisits,admissions:visits*admissionRate/100,reached:visits>=reviewThreshold}
   })
 }
+// Rule-based planning level: the most central scenario that reaches the threshold.
+export type PlanningLevel = 'Median' | 'High' | 'Stress' | null
+export const planningActions: Record<'Median' | 'High' | 'Stress' | 'none', string> = {
+  Median: 'Prioritize an operational review.',
+  High: 'Consider an earlier capacity review.',
+  Stress: 'Review contingency planning options.',
+  none: 'Continue routine monitoring.',
+}
+export function planningLevel(rows: EDScenario[]): PlanningLevel {
+  return (['Median','High','Stress'] as const).find(name=>rows.find(r=>r.name===name)?.reached) ?? null
+}
 export function planningInsight(rows: EDScenario[]): string {
-  if(rows.find(r=>r.name==='Median')?.reached) return 'Median demand reaches your planning threshold. Prioritize an operational review.'
-  if(rows.find(r=>r.name==='High')?.reached) return 'High demand reaches your planning threshold. Consider an earlier capacity review.'
-  if(rows.find(r=>r.name==='Stress')?.reached) return 'The stress scenario reaches your planning threshold. Review contingency planning options.'
-  return 'All four scenarios remain below your planning threshold. Continue routine monitoring.'
+  const level = planningLevel(rows)
+  if(level==='Median') return `Median demand reaches your planning threshold. ${planningActions.Median}`
+  if(level==='High') return `High demand reaches your planning threshold. ${planningActions.High}`
+  if(level==='Stress') return `The stress scenario reaches your planning threshold. ${planningActions.Stress}`
+  return `All four scenarios remain below your planning threshold. ${planningActions.none}`
 }
 // Approximate P(share > threshold), interpolating only between known quantiles.
 // Outside the quantile range report a bound rather than extrapolating a tail.
