@@ -1,7 +1,8 @@
+// Original Forecast Comparison panel (from main), kept for the Original dashboard view.
 import { useState } from 'react'
-import type { EDDataset, EDForecast, EDHorizon } from './data'
-import { CONSENSUS, targetWeek } from './data'
-import { displayDate, horizonLabel, Icon, percentage, percentagePoints, SectionHeading, shortHorizon } from './ui'
+import type { EDDataset, EDForecast, EDHorizon } from '../data'
+import { CONSENSUS, targetWeek } from '../data'
+import { displayDate, horizonLabel, Icon, percentage, percentagePoints, SectionHeading, shortHorizon } from '../ui'
 
 const modelPalette = ['#005aa8', '#65778e', '#087f72', '#963b70', '#b25723', '#6141ad',
   '#335e24', '#ac332a', '#007588', '#783d17', '#344aa2', '#9a3163', '#6d6415',

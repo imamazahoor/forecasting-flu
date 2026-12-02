@@ -31,18 +31,6 @@ export type Dataset = {
   }
 }
 
-export async function loadData(signal: AbortSignal): Promise<Dataset> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/pennsylvania.json`, { signal })
-  if (!response.ok) throw new Error(`Data request returned HTTP ${response.status}.`)
-  const data: Dataset = await response.json()
-  if (data.schemaVersion !== 1 || data.location !== '42' ||
-      !data.models?.length || !data.referenceDates?.length || !data.forecasts?.length ||
-      !Array.isArray(data.actuals) || !data.source) {
-    throw new Error('The Pennsylvania dataset is missing or uses an unsupported format.')
-  }
-  return data
-}
-
 export function targetWeek(reference: string, horizon: Horizon | EDHorizon) {
   const date = new Date(`${reference}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + 7 * horizon)
