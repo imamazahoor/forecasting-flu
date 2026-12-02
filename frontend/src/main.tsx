@@ -4,73 +4,102 @@ import { EDForecastComparison } from './EDForecastComparison'
 import { EDTrackRecord } from './EDTrackRecord'
 import { EDHospitalScenario } from './EDHospitalScenario'
 import { loadEDData, type EDDataset, type EDHorizon } from './data'
-import { displayDate, Icon } from './ui'
+import { displayDate } from './ui'
 import { SurveillancePanel } from './SurveillancePanel'
 import './styles.css'
 
-const navigation = [
-  { id: 'forecast', label: 'Forecast Comparison' },
-  { id: 'track-record', label: 'Model Track Record' },
-  { id: 'surveillance', label: 'News & Surveillance' },
-  { id: 'scenario', label: 'Hospital Scenario' },
-]
+const tabs = [
+  { id: 'week', label: 'This week' },
+  { id: 'trust', label: 'Can I trust this?' },
+  { id: 'updates', label: 'Latest updates' },
+  { id: 'technical', label: 'Technical details' },
+] as const
+type TabId = typeof tabs[number]['id']
+const tabFromHash = (): TabId => {
+  const id = window.location.hash.slice(1)
+  return tabs.some(tab => tab.id === id) ? id as TabId : 'week'
+}
 
-function EDDashboard({ dataset }: { dataset: EDDataset }) {
-  const [reference, setReference] = useState(dataset.referenceDates.at(-1)!)
-  const [scenarioHorizon, setScenarioHorizon] = useState<EDHorizon>(2)
-  const observed = dataset.actuals.find(row => row.date === reference)?.fluPct
-  return <main id="main">
-    <header className="hero"><div className="container hero-inner">
-      <div className="demo-label"><span />Project forecasts · Pennsylvania · ED visit share</div>
-      <h1>Flu Capacity Planner</h1>
-      <p>Anticipate influenza-related emergency department demand over the next one to four weeks.</p>
-      <div className="data-strip">
-        <div className="strip-item"><span className="strip-icon"><Icon name="calendar" /></span><div><span>Forecast origin</span><strong>{displayDate(reference)}</strong><small>Retrospective or latest saved forecast</small></div></div>
-        <div className="strip-item"><span className="strip-icon"><Icon name="pulse" /></span><div><span>Observed ED flu share at origin</span><strong>{observed == null ? 'Unavailable' : `${observed.toFixed(2)}%`}</strong><small>CDC NSSP · revised observations</small></div></div>
-        <div className="strip-item"><span className="strip-icon"><Icon name="table" /></span><div><span>Project models</span><strong>{dataset.models.length} models · {dataset.referenceDates.length} origins</strong><small>Horizons 1–4</small></div></div>
-      </div>
-    </div></header>
-    <div className="container modules">
-      <EDForecastComparison dataset={dataset} reference={reference} onReference={date => setReference(date)} />
-      <EDTrackRecord dataset={dataset} reference={reference} onReference={setReference} onCase={(date,horizon) => {setReference(date);setScenarioHorizon(horizon)}} />
-      <SurveillancePanel dataset={dataset} reference={reference} />
-      <EDHospitalScenario dataset={dataset} reference={reference} horizon={scenarioHorizon} onHorizon={setScenarioHorizon} />
+function PastWeekBar({ dataset, reference, latest, onReference, revealed, onReveal }: {
+  dataset: EDDataset; reference: string; latest: string; onReference: (date: string) => void
+  revealed: boolean; onReveal: (value: boolean) => void
+}) {
+  const past = reference !== latest
+  return <div className={past ? 'asof asof--past' : 'asof'}>
+    <p className="asof-date">Forecast made with data through <strong>{displayDate(reference)}</strong></p>
+    <div className="asof-controls">
+      <label>{past ? 'Viewing a past week' : 'View a past week'}
+        <select value={reference} onChange={event => onReference(event.target.value)}>
+          {[...dataset.referenceDates].reverse().map(date =>
+            <option key={date} value={date}>{date === latest ? `${displayDate(date)} (latest)` : displayDate(date)}</option>)}
+        </select>
+      </label>
+      {past && <>
+        <button type="button" className="btn" aria-pressed={revealed} onClick={() => onReveal(!revealed)}>
+          {revealed ? 'Hide what happened' : 'Show what happened'}</button>
+        <button type="button" className="btn btn--plain" onClick={() => onReference(latest)}>Back to latest</button>
+      </>}
     </div>
-    <footer><div className="container footer-inner"><strong>Flu Capacity Planner</strong><span>Project forecasts · CDC NSSP and NHSN · revised historical data</span></div></footer>
-  </main>
+    {past && <p className="asof-note">{revealed
+      ? 'Showing what actually happened after this date.'
+      : 'What happened after this date is hidden until you choose to show it.'}</p>}
+  </div>
+}
+
+function Dashboard({ dataset, tab }: { dataset: EDDataset; tab: TabId }) {
+  const latest = dataset.referenceDates.at(-1)!
+  const [reference, setReferenceState] = useState(latest)
+  const [revealedFor, setRevealedFor] = useState<string | null>(null)
+  const [horizon, setHorizon] = useState<EDHorizon>(2)
+  const revealed = revealedFor === reference
+  // Changing the forecast date always hides outcomes again.
+  const setReference = (date: string) => { setRevealedFor(null); setReferenceState(date) }
+  return <>
+    <h1 className="sr-only">{tabs.find(item => item.id === tab)!.label}</h1>
+    <PastWeekBar dataset={dataset} reference={reference} latest={latest} onReference={setReference}
+      revealed={revealed} onReveal={value => setRevealedFor(value ? reference : null)} />
+    {tab === 'week' && <>
+      <EDForecastComparison dataset={dataset} reference={reference} onReference={setReference} />
+      <EDHospitalScenario dataset={dataset} reference={reference} horizon={horizon} onHorizon={setHorizon} />
+    </>}
+    {tab === 'trust' && <p className="placeholder">Track record and historical replay.</p>}
+    {tab === 'updates' && <SurveillancePanel dataset={dataset} reference={reference} />}
+    {tab === 'technical' && <EDTrackRecord dataset={dataset} reference={reference} onReference={setReference}
+      onCase={(date, h) => { setReference(date); setHorizon(h) }} />}
+  </>
 }
 
 function App() {
   const [dataset, setDataset] = useState<EDDataset | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [section, setSection] = useState(window.location.hash.slice(1) || 'forecast')
+  const [tab, setTab] = useState<TabId>(tabFromHash)
   useEffect(() => {
-    const update = () => setSection(window.location.hash.slice(1) || 'forecast')
+    const update = () => setTab(tabFromHash())
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
   useEffect(() => {
     const controller = new AbortController()
-    const request = loadEDData(controller.signal)
-    request.then(value => { if (!controller.signal.aborted) setDataset(value) }).catch((failure: unknown) => {
+    loadEDData(controller.signal).then(value => { if (!controller.signal.aborted) setDataset(value) }).catch((failure: unknown) => {
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Unknown data error.')
     })
     return () => controller.abort()
   }, [attempt])
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <div className="topbar"><div className="container topbar-inner">
-      <a className="brand" href="#main"><span><Icon name="pulse" /></span>Flu Capacity Planner</a>
-      {dataset && <nav aria-label="Dashboard sections">{navigation.map(item =>
-        <a key={item.id} href={`#${item.id}`} aria-current={section === item.id ? 'location' : undefined}>{item.label}</a>)}</nav>}
-    </div></div>
-    {dataset ? <EDDashboard dataset={dataset} /> : <main id="main" className="container loading">
-      <h1>Flu Capacity Planner</h1>
-      {error ? <div role="alert"><h2>Dataset could not be loaded</h2><p>{error}</p>
-        <button className="primary" onClick={() => { setError(''); setAttempt(value => value + 1) }}>Retry loading</button></div>
-        : <p role="status">Loading Pennsylvania forecasts…</p>}
-    </main>}
+    <header className="masthead"><div className="wrap masthead-inner">
+      <p className="title">Flu planner <span>Pennsylvania emergency departments</span></p>
+      {dataset && <nav aria-label="Sections">{tabs.map(item =>
+        <a key={item.id} href={`#${item.id}`} aria-current={tab === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>}
+    </div></header>
+    <main id="main" className="wrap">
+      {dataset ? <Dashboard dataset={dataset} tab={tab} />
+        : error ? <div role="alert" className="loading"><h1>The forecast data could not be loaded</h1><p>{error}</p>
+          <button className="btn" onClick={() => { setError(''); setAttempt(value => value + 1) }}>Try again</button></div>
+          : <p role="status" className="loading">Loading Pennsylvania forecasts…</p>}
+    </main>
+    <footer className="wrap footer">Forecasts: project models trained on CDC NSSP emergency department data. Historical values may have been revised since first published.</footer>
   </>
 }
 
