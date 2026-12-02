@@ -22,10 +22,10 @@ test('trend uses the exported label first, then the ±0.25 pp rule', () => {
 
 test('headline matches the latest Pennsylvania forecast', () => {
   assert.equal(headline('Rising', 2, 3.2233, 7.4284),
-    'Flu ER visits are rising. Expect about 3.2% of visits in 2 weeks, possibly up to 7.4%.')
+    'Flu ER visits are rising. In 2 weeks, about 3.2% of ER visits are likely to be for flu. It could be as high as 7.4%.')
   assert.equal(headline('Stable', 1, 0.5, 0.9),
-    'Flu ER visits are holding steady. Expect about 0.5% of visits next week, possibly up to 0.9%.')
-  assert.equal(headline(null, 2, 1, 2), 'Expect about 1.0% of visits in 2 weeks, possibly up to 2.0%.')
+    'Flu ER visits are steady. Next week, about 0.5% of ER visits are likely to be for flu. It could be as high as 0.9%.')
+  assert.equal(headline(null, 2, 1, 2), 'In 2 weeks, about 1.0% of ER visits are likely to be for flu. It could be as high as 2.0%.')
 })
 
 test('spreadLabels keeps order, minimum gap and bounds', () => {
@@ -59,7 +59,8 @@ test('disagreement ratio for 2-week forecasts is about 22x', () => {
   assert.equal(times(4.04), '4x')
   assert.equal(times(4.56), '4.6x')
   assert.equal(disagreementRatio([], 2), null)
-  assert.match(whyAgreementMatters('warn', ratio), /^When the models disagreed in past seasons, misses were about 22x bigger than when they agreed\. Plan for the high case/)
+  assert.equal(whyAgreementMatters('warn', ratio),
+    'The 3 models disagree more than usual this week. In past seasons, forecasts were off by about 22 times as much when this happened. Use the high case for planning.')
   assert.doesNotMatch(whyAgreementMatters('warn', null), /22x/)
 })
 
@@ -80,11 +81,11 @@ test('first crossings and threshold line for the example hospital', () => {
   assert.deepEqual(firstCrossings(byWeek), [
     { name: 'Low', week: null }, { name: 'Median', week: null }, { name: 'High', week: 4 }, { name: 'Stress', week: 2 }])
   assert.equal(thresholdLine(byWeek, 100),
-    'Reaches your threshold of 100 visits: stress case in week 2 and high case in week 4. The low and middle cases stay below.')
-  assert.equal(thresholdLine(er(1000), 1000), 'No case reaches your threshold of 1,000 visits in the next 4 weeks.')
+    'The stress case reaches 100 flu visits in week 2, and the high case in week 4. The low and middle cases stay below.')
+  assert.equal(thresholdLine(er(1000), 1000), 'No case reaches 1,000 flu visits in the next 4 weeks.')
   assert.equal(caseName('Median'), 'Middle')
   assert.equal(thresholdLine(er(100, 1500, '2025-01-25'), 100),
-    'Reaches your threshold of 100 visits: high and stress cases in week 1. The low and middle cases stay below.')
+    'The high and stress cases reach 100 flu visits in week 1. The low and middle cases stay below.')
 })
 
 test('recommendation reuses the rule-based planning levels', () => {
@@ -100,20 +101,25 @@ import { cdcComparison, trackRecordFacts } from '../src/summary.ts'
 
 test('track record in plain words', () => {
   const cdc = cdcComparison(dataset.benchmarkCommon)!
-  assert.equal(cdc.text, 'On the same 102 forecasts in the 2025–26 season, our forecast was about as accurate as the CDC’s combined forecast.')
+  assert.equal(cdc.text, 'Over the same 102 forecasts in the 2025–26 season, FluCue was about as accurate as the CDC’s combined forecast.')
   assert.ok(cdc.ratio > 0.9 && cdc.ratio < 1)
   const better = cdcComparison([{ scope: 'PA', season: '2025-26', model: 'Project: Ensemble (average of top 3)', WIS: 0.5, n: 10 }, { scope: 'PA', season: '2025-26', model: 'FluSight-ensemble', WIS: 1, n: 10 }])!
   assert.match(better.text, /more accurate than/)
   assert.equal(cdcComparison([]), null)
   assert.deepEqual(trackRecordFacts(dataset.overallScores, dataset.surgeScores), [
-    'Its forecast error was 38% smaller than simply assuming next week looks like this week.',
-    'The shaded range contained the real value in about 98 of every 100 forecasts.',
-    'During fast rises it was less reliable: the range held the real value in 26 of 28 forecasts.',
+    'Its errors were 38% smaller than a simple guess that next week will match this week.',
+    'The likely range included what actually happened in 98 of every 100 forecasts.',
+    'It was less reliable when flu rose fast. Then the range included the actual value in 26 of 28 forecasts.',
   ])
 })
 
-import { erGlance } from '../src/summary.ts'
-test('ER glance line', () => {
-  assert.deepEqual(erGlance(er(100), 100), { warn: true, text: 'High case reaches 100 visits in week 4' })
-  assert.deepEqual(erGlance(er(1000), 1000), { warn: false, text: 'No case reaches 1,000 visits in 4 weeks' })
+import { decision } from '../src/summary.ts'
+test('direct answer to the review question follows the planning levels', () => {
+  const end = (w: number) => ['Nov 28', 'Dec 5', 'Dec 12', 'Dec 19'][w - 1]
+  assert.deepEqual(decision(er(100), 100, end), { answer: 'Consider moving it up', tone: 'maybe',
+    reason: 'The high case reaches your threshold of 100 flu visits in week 4 (week ending Dec 19). The middle case stays below it.' })
+  assert.equal(decision(er(40), 40, end).answer, 'Yes, move it up')
+  assert.equal(decision(er(120), 120, end).tone, 'contingency')
+  assert.deepEqual(decision(er(1000), 1000, end), { answer: 'No, keep the usual schedule', tone: 'no',
+    reason: 'No case reaches your threshold of 1,000 flu visits in the next 4 weeks.' })
 })

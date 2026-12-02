@@ -27,14 +27,15 @@ export function trendStatus(exported: string | undefined, median: number | null 
 
 const trendLead: Record<Trend, string> = {
   Rising: 'Flu ER visits are rising.',
-  Stable: 'Flu ER visits are holding steady.',
+  Stable: 'Flu ER visits are steady.',
   Falling: 'Flu ER visits are falling.',
 }
 
-/** "Flu ER visits are rising. Expect about 3.2% of visits in 2 weeks, possibly up to 7.4%." */
+/** "Flu ER visits are rising. In 2 weeks, about 3.2% of ER visits are likely to be for flu. It could be as high as 7.4%." */
 export function headline(trend: Trend | null, weeks: number, median: number, high: number) {
   const lead = trend ? `${trendLead[trend]} ` : ''
-  return `${lead}Expect about ${pct1(median)} of visits ${inWeeks(weeks)}, possibly up to ${pct1(high)}.`
+  const when = weeks === 1 ? 'Next week' : `In ${weeks} weeks`
+  return `${lead}${when}, about ${pct1(median)} of ER visits are likely to be for flu. It could be as high as ${pct1(high)}.`
 }
 
 /**
@@ -93,11 +94,11 @@ export function testPeriodEnd(forecasts: { targetSeason: string; targetEndDate: 
 }
 
 export function whyAgreementMatters(tone: Agreement['tone'], ratio: number | null) {
-  const measured = ratio == null ? '' : `When the models disagreed in past seasons, misses were about ${times(ratio)} bigger than when they agreed. `
-  if (tone === 'warn') return `${measured}Plan for the high case, not only the expected one.`
-  if (tone === 'some') return `${measured}The expected value is a reasonable guide, but check the high case.`
-  if (tone === 'agree') return `${measured}The expected value is a reasonable guide this week.`
-  return 'There were too few past forecasts at this point to judge how much to trust agreement.'
+  const measured = ratio == null ? '' : ` In past seasons, forecasts were off by about ${times(ratio).replace('x', ' times')} as much when this happened.`
+  if (tone === 'warn') return `The 3 models disagree more than usual this week.${measured} Use the high case for planning.`
+  if (tone === 'some') return 'The models disagree a little. The middle case is a fair guide, but check the high case too.'
+  if (tone === 'agree') return 'The models agree this week. Past forecasts were most accurate when this happened.'
+  return 'There is not enough past data at this date to judge how far the models agree.'
 }
 
 import { planningActions, planningLevel, type EDScenario } from './scenario.ts'
@@ -121,15 +122,19 @@ export function thresholdLine(byWeek: EDScenario[][], threshold: number) {
   const crossings = firstCrossings(byWeek)
   const over = crossings.filter(c => c.week != null).sort((a, b) => a.week! - b.week!)
   const below = crossings.filter(c => c.week == null).map(c => caseName(c.name).toLowerCase())
-  const visits = `${threshold.toLocaleString('en-US')} visits`
-  if (!over.length) return `No case reaches your threshold of ${visits} in the next ${byWeek.length} weeks.`
+  const visits = `${threshold.toLocaleString('en-US')} flu visits`
+  if (!over.length) return `No case reaches ${visits} in the next ${byWeek.length} weeks.`
   const weeks = [...new Set(over.map(c => c.week!))]
-  const list = join(weeks.map(week => {
+  const groups = weeks.map(week => {
     const names = over.filter(c => c.week === week).map(c => caseName(c.name).toLowerCase())
-    return `${join(names)} ${names.length === 1 ? 'case' : 'cases'} in week ${week}`
-  }))
+    return { names: join(names), plural: names.length > 1, week }
+  })
+  const [first, ...more] = groups
+  const lead = `The ${first.names} ${first.plural ? 'cases reach' : 'case reaches'} ${visits} in week ${first.week}`
+  const tail = more.map(g => `the ${g.names} ${g.plural ? 'cases' : 'case'} in week ${g.week}`)
+  const sentence = tail.length ? `${lead}, and ${join(tail)}.` : `${lead}.`
   const rest = below.length ? ` The ${join(below)} ${below.length === 1 ? 'case stays' : 'cases stay'} below.` : ''
-  return `Reaches your threshold of ${visits}: ${list}.${rest}`
+  return `${sentence}${rest}`
 }
 
 /**
@@ -157,7 +162,7 @@ export function cdcComparison(rows: Row[] | null | undefined) {
   if (a == null || b == null || !b || n == null) return null
   const ratio = a / b
   const verdict = ratio <= 0.9 ? 'more accurate than' : ratio >= 1.1 ? 'less accurate than' : 'about as accurate as'
-  return { ratio, n, text: `On the same ${n} forecasts in the 2025–26 season, our forecast was ${verdict} the CDC’s combined forecast.` }
+  return { ratio, n, text: `Over the same ${n} forecasts in the 2025–26 season, FluCue was ${verdict} the CDC’s combined forecast.` }
 }
 
 /** Consensus error vs a "same as this week" guess, and how often the range held the real value. */
@@ -167,20 +172,31 @@ export function trackRecordFacts(overall: Row[] | null | undefined, surge: Row[]
   const rel = num(c?.['rel WIS']), cov = num(c?.cov95)
   if (rel != null) {
     const change = Math.round(Math.abs(1 - rel) * 100)
-    facts.push(`Its forecast error was ${change}% ${rel <= 1 ? 'smaller' : 'larger'} than simply assuming next week looks like this week.`)
+    facts.push(`Its errors were ${change}% ${rel <= 1 ? 'smaller' : 'larger'} than a simple guess that next week will match this week.`)
   }
-  if (cov != null) facts.push(`The shaded range contained the real value in about ${Math.round(cov * 100)} of every 100 forecasts.`)
+  if (cov != null) facts.push(`The likely range included what actually happened in ${Math.round(cov * 100)} of every 100 forecasts.`)
   const s = (surge ?? []).find(r => r.scope === 'PA' && r.model === CONSENSUS_ID && r.subset === 'Surge')
   const sc = num(s?.cov95), sn = num(s?.n)
-  if (sc != null && sn) facts.push(`During fast rises it was less reliable: the range held the real value in ${Math.round(sc * sn)} of ${sn} forecasts.`)
+  if (sc != null && sn) facts.push(`It was less reliable when flu rose fast. Then the range included the actual value in ${Math.round(sc * sn)} of ${sn} forecasts.`)
   return facts
 }
 
-/** Short "at a glance" line for the ER question, e.g. "High case reaches 100 visits in week 4". */
-export function erGlance(byWeek: EDScenario[][], threshold: number) {
+export type Decision = { answer: string; tone: 'yes' | 'maybe' | 'contingency' | 'no'; reason: string }
+
+/**
+ * Direct answer to "Should we move the staffing and bed review up?", mapped one-to-one
+ * from the existing planning levels (planningLevel / planningActions in scenario.ts).
+ */
+export function decision(byWeek: EDScenario[][], threshold: number, weekEnding: (week: number) => string): Decision {
   const rec = erRecommendation(byWeek)
-  const visits = `${threshold.toLocaleString('en-US')} visits`
-  return rec.level
-    ? { warn: true, text: `${caseName(rec.level)} case reaches ${visits} in week ${rec.week}` }
-    : { warn: false, text: `No case reaches ${visits} in ${byWeek.length} weeks` }
+  const visits = `${threshold.toLocaleString('en-US')} flu visits`
+  const when = rec.week ? `in week ${rec.week} (week ending ${weekEnding(rec.week)})` : ''
+  if (rec.level === 'Median') return { answer: 'Yes, move it up', tone: 'yes',
+    reason: `Even the middle case reaches your threshold of ${visits} ${when}.` }
+  if (rec.level === 'High') return { answer: 'Consider moving it up', tone: 'maybe',
+    reason: `The high case reaches your threshold of ${visits} ${when}. The middle case stays below it.` }
+  if (rec.level === 'Stress') return { answer: 'Not yet. Check your backup plans', tone: 'contingency',
+    reason: `Only the stress case reaches your threshold of ${visits} ${when}.` }
+  return { answer: 'No, keep the usual schedule', tone: 'no',
+    reason: `No case reaches your threshold of ${visits} in the next ${byWeek.length} weeks.` }
 }
