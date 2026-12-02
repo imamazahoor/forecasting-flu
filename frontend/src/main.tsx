@@ -12,10 +12,10 @@ import { SurveillancePanel } from './SurveillancePanel'
 import './styles.css'
 
 const tabs = [
-  { id: 'week', label: 'This week' },
-  { id: 'trust', label: 'Can I trust this?' },
-  { id: 'updates', label: 'Latest updates' },
-  { id: 'technical', label: 'Technical details' },
+  { id: 'week', label: 'This week', short: 'This week' },
+  { id: 'trust', label: 'Can I trust this?', short: 'Trust' },
+  { id: 'updates', label: 'Latest updates', short: 'Updates' },
+  { id: 'technical', label: 'Technical details', short: 'Technical' },
 ] as const
 type TabId = typeof tabs[number]['id']
 const tabFromHash = (): TabId => {
@@ -70,8 +70,7 @@ function Dashboard({ dataset, tab }: { dataset: EDDataset; tab: TabId }) {
       revealed={revealed} onReference={setReference} onReveal={value => setRevealedFor(value ? reference : null)} />}
     {tab === 'updates' && <SurveillancePanel dataset={dataset} reference={reference} />}
     {tab === 'technical' && <>
-      <EDTrackRecord dataset={dataset} reference={reference} onReference={setReference}
-        onCase={(date, h) => { setReference(date); setHorizon(h) }} />
+      <EDTrackRecord dataset={dataset} reference={reference} />
       <EconomicExample />
     </>}
   </>
@@ -99,7 +98,8 @@ function App() {
     <header className="masthead"><div className="wrap masthead-inner">
       <p className="title">Flu planner <span>Pennsylvania emergency departments</span></p>
       {dataset && <nav aria-label="Sections">{tabs.map(item =>
-        <a key={item.id} href={`#${item.id}`} aria-current={tab === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>}
+        <a key={item.id} href={`#${item.id}`} aria-current={tab === item.id ? 'page' : undefined}>
+          <span className="tab-long">{item.label}</span><span className="tab-short" aria-hidden="true">{item.short}</span></a>)}</nav>}
     </div></header>
     <main id="main" className="wrap">
       {dataset ? <Dashboard dataset={dataset} tab={tab} />

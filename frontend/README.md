@@ -33,10 +33,14 @@ After running the relevant notebooks, activate the repository Python environment
 
 ## Dashboard
 
-- Forecast Comparison: 1–4 week ED share predictions, 95% intervals, disagreement and planning insights.
-- Model Track Record: held-out 2024–25 and 2025–26 scores, peak and surge analyses, matched CDC ED benchmark and historical replay.
-- News & Surveillance: selected-week ED share and separate NHSN admission counts, eight-week trends, curated national reports and official links.
-- Hospital Scenario: quantile-based demand scenarios using hospital-entered ED volume, admission assumptions and review threshold; illustrative economic savings.
+Built for a hospital capacity planner deciding each week whether to move the staffing and bed review up.
+
+- This week: three questions in order. What's coming (headline sentence, Rising/Stable/Falling, 12 observed + 4 forecast weeks with one range), How sure are we (model agreement and why it matters), What does it mean for my ER (Low/Middle/High/Stress visit counts, threshold check, recommendation).
+- Can I trust this?: track record in plain words, historical replay, definitions of the measures.
+- Latest updates: curated public health reports and Pennsylvania surveillance.
+- Technical details: full score tables, surge and peak analyses, matched CDC benchmark, similar past periods, illustrative economic example.
+
+Sentence and label logic lives in `src/summary.ts` (tested in `tests/summary.test.ts`); scenario maths stays in `src/scenario.ts`.
 
 The shared forecast origin controls date-dependent panels. Aggregate evaluation remains retrospective. Future observed outcomes in the forecast chart are hidden until revealed. Historical data may have been revised; original release availability is not verified. CDC comparisons are retrospective vs real-time submissions. Hospital estimates assume statewide share applies locally and are not validated hospital-level forecasts.
 
@@ -50,4 +54,4 @@ npm run build
 npm run preview
 ```
 
-Host `dist/` after a successful build. The legacy admissions files, helpers and tests remain for compatibility and reproducibility but are not reachable through dashboard navigation.
+Host `dist/` after a successful build. The schema 1 admissions data, `scores.ts`, `surveillance.ts` admissions helpers and their tests remain for reproducibility; the old admissions UI components were removed.

@@ -83,7 +83,7 @@ function EDTrend({ trend }: { trend: ReturnType<typeof edSurveillanceAsOf>['tren
   const x = (index: number) => trend.length === 1 ? 250 : 18 + index * 464 / (trend.length - 1)
   const y = (value: number) => 98 - value * 80 / max
   return <figure className="surveillance-trend">
-    <figcaption>Influenza share of ED visits · {trend.length} recent weeks</figcaption>
+    <figcaption>Flu share of ER visits · last {trend.length} weeks</figcaption>
     <svg viewBox="0 0 500 112" role="img" aria-label={trend.map(row => `${displayDate(row.date)}: ${percentage(row.fluPct)}`).join('; ')}>
       <line x1="18" x2="482" y1="98" y2="98" className="grid-line" />
       {trend.map((row, i) => {
@@ -99,20 +99,20 @@ function EDTrend({ trend }: { trend: ReturnType<typeof edSurveillanceAsOf>['tren
 export function SurveillancePanel({ dataset, reference }: { dataset: EDDataset; reference: string }) {
   const { current, previous, delta, previousWeek, trend, admissions, imputedAtReference } = edSurveillanceAsOf(dataset.actuals, reference)
   return <section id="surveillance" className="module">
-    <SectionHeading icon="news" title="News & Surveillance">Official reports and Pennsylvania surveillance through {displayDate(reference)}.</SectionHeading>
+    <SectionHeading icon="news" title="Latest updates">Official reports and Pennsylvania flu activity through {displayDate(reference)}.</SectionHeading>
     <div className="news-grid surveillance-grid">
       <PublicHealthUpdates reference={reference} />
       <article className="panel surveillance-panel">
-        <div className="panel-head"><h3>Influenza ED activity</h3><span className="subtle-tag">{dataset.locationName}</span></div>
-        <p className="notice">Revised retrospective observations; availability at the selected origin is not verified.</p>
+        <div className="panel-head"><h3>Flu share of ER visits</h3><span className="subtle-tag">{dataset.locationName}</span></div>
+        <p className="notice">Historical values may have been revised since first published.</p>
         <dl className="surveillance-metrics">
           <div><dt>Selected week · {displayDate(reference)}</dt><dd>{percentage(current)}</dd></div>
           <div><dt>Prior week · {displayDate(previousWeek)}</dt><dd>{percentage(previous)}</dd></div>
-          <div><dt>Weekly change</dt><dd>{delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)} pp`}</dd></div>
+          <div><dt>Weekly change</dt><dd>{delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)} points`}</dd></div>
         </dl>
         <EDTrend trend={trend} />
         <p className="surveillance-source">Source: <a href={nssp} target="_blank" rel="noopener noreferrer">CDC NSSP</a>, via the project’s state_weekly.csv.</p>
-        <div className="panel-head"><h3>Hospital admissions</h3><span className="subtle-tag">Separate observed indicator</span></div>
+        <div className="panel-head"><h3>Hospital admissions</h3><span className="subtle-tag">Separate measure, not forecast</span></div>
         <dl className="surveillance-metrics">
           <div><dt>Selected week admissions</dt><dd>{valueLabel(admissions.current)}</dd></div>
           <div><dt>Prior week admissions</dt><dd>{valueLabel(admissions.previous)}</dd></div>
@@ -121,7 +121,7 @@ export function SurveillancePanel({ dataset, reference }: { dataset: EDDataset; 
         </dl>
         {imputedAtReference && <p className="notice">The selected admission count was imputed and is excluded from observed surveillance.</p>}
         <AdmissionsTrend trend={admissions.trend} />
-        <p className="surveillance-source">Source: <a href={nhsn} target="_blank" rel="noopener noreferrer">CDC NHSN Weekly Hospital Respiratory Data</a>, via the project’s joined state_weekly.csv. Imputed counts are excluded; missing weeks are not treated as zero. Admissions are not the ED forecast target.</p>
+        <p className="surveillance-source">Source: <a href={nhsn} target="_blank" rel="noopener noreferrer">CDC NHSN Weekly Hospital Respiratory Data</a>, via the project’s joined state_weekly.csv. Imputed counts are excluded; missing weeks are not treated as zero. Admissions are not what the forecast predicts.</p>
       </article>
     </div>
   </section>

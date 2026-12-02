@@ -45,6 +45,7 @@ nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
 nav a { color: var(--grey-700); text-decoration: none; padding: .55rem 0 .7rem; border-bottom: 4px solid transparent; margin-bottom: -3px; }
 nav a:hover { color: var(--ink); border-bottom-color: var(--rule); }
 nav a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--blue-700); }
+.tab-short { display: none; }
 
 /* Data-through line, always near the top. */
 .asof { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding: .9rem 0; border-bottom: 1px solid var(--rule); }
@@ -158,6 +159,7 @@ tbody th { font-weight: 600; }
 .surveillance-metrics dt { color: var(--grey-500); font-size: .9rem; }
 .surveillance-metrics dd { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 .surveillance-trend { margin: .4rem 0; }
+.surveillance-source { margin-bottom: 1.6rem; }
 .surveillance-trend figcaption { color: var(--grey-700); font-size: .94rem; }
 .surveillance-trend svg { width: 100%; height: auto; }
 .grid-line { stroke: var(--rule); }
@@ -196,6 +198,8 @@ tbody th { font-weight: 600; }
   .wrap { width: calc(100% - 2rem); }
   .title span { display: block; margin: .1rem 0 0; }
   nav { gap: 0 1rem; }
+  .tab-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tab-short { display: inline; }
   .headline { font-size: 1.45rem; }
   .inputs { grid-template-columns: 1fr; }
   .weeks-date { display: none; }
