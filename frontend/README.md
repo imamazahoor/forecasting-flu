@@ -1,4 +1,4 @@
-# Flu Capacity Planner
+# FluCue
 
 Pennsylvania influenza ED visit-share forecasting and hospital planning prototype. The dashboard uses the project’s Ridge, LightGBM, ARIMA and consensus forecasts, not the original admissions forecasting demo.
 
@@ -38,6 +38,7 @@ Built for a hospital capacity planner deciding each week whether to move the sta
 - This week: three questions in order. What's coming (headline sentence, Rising/Stable/Falling, 12 observed + 4 forecast weeks with one range), How sure are we (model agreement and why it matters), What does it mean for my ER (Low/Middle/High/Stress visit counts, threshold check, recommendation).
 - Can I trust this?: track record in plain words, historical replay, definitions of the measures.
 - Latest updates: curated public health reports and Pennsylvania surveillance.
+- More ▾ → Original dashboard: the earlier four-section page (Forecast Comparison, Model Track Record, News & Surveillance, Hospital Scenario) in `src/classic/`, with its own scoped stylesheet. Old links such as `#forecast` or `#scenario` still open it.
 - Technical details: full score tables, surge and peak analyses, matched CDC benchmark, similar past periods, illustrative economic example.
 
 Sentence and label logic lives in `src/summary.ts` (tested in `tests/summary.test.ts`); scenario maths stays in `src/scenario.ts`.

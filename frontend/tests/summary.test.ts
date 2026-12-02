@@ -111,3 +111,9 @@ test('track record in plain words', () => {
     'During fast rises it was less reliable: the range held the real value in 26 of 28 forecasts.',
   ])
 })
+
+import { erGlance } from '../src/summary.ts'
+test('ER glance line', () => {
+  assert.deepEqual(erGlance(er(100), 100), { warn: true, text: 'High case reaches 100 visits in week 4' })
+  assert.deepEqual(erGlance(er(1000), 1000), { warn: false, text: 'No case reaches 1,000 visits in 4 weeks' })
+})

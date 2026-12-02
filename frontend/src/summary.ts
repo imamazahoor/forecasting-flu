@@ -175,3 +175,12 @@ export function trackRecordFacts(overall: Row[] | null | undefined, surge: Row[]
   if (sc != null && sn) facts.push(`During fast rises it was less reliable: the range held the real value in ${Math.round(sc * sn)} of ${sn} forecasts.`)
   return facts
 }
+
+/** Short "at a glance" line for the ER question, e.g. "High case reaches 100 visits in week 4". */
+export function erGlance(byWeek: EDScenario[][], threshold: number) {
+  const rec = erRecommendation(byWeek)
+  const visits = `${threshold.toLocaleString('en-US')} visits`
+  return rec.level
+    ? { warn: true, text: `${caseName(rec.level)} case reaches ${visits} in week ${rec.week}` }
+    : { warn: false, text: `No case reaches ${visits} in ${byWeek.length} weeks` }
+}

@@ -60,7 +60,7 @@ The hospital scenario uses q10, q50, and q90 for low, central, and high. It mult
 
 ## Final application and surveillance
 
-Schema 2 is the only active dashboard contract. Schema 1 above documents retained legacy files and tests, not the active UI. `main.tsx` loads only `loadEDData`; the four tabs (This week, Can I trust this?, Latest updates, Technical details) all use it.
+Schema 2 is the only active dashboard contract. Schema 1 above documents retained legacy files and tests, not the active UI. `main.tsx` loads only `loadEDData`; the four tabs (This week, Can I trust this?, Latest updates, Technical details) and the Original dashboard (More menu) all use it.
 
 `edSurveillanceAsOf` uses `actuals` through the shared reference date, compares exactly seven days earlier, and generates at most eight weekly points. `fluPct` is a percentage; its change is in percentage points. `admissions` is a separate count, excluded when `admissionsImputed` is true. Missing observations remain null and lines do not bridge missing weeks. The local observations are revised snapshots, not verified as-of releases.
 

@@ -13,11 +13,15 @@ export function HowSure({ dataset, reference, weeks = 2 }: { dataset: EDDataset;
   const ratio = reference >= testPeriodEnd(dataset.forecasts) ? disagreementRatio(dataset.reliability, weeks) : null
   const forecasts = dataset.forecasts.filter(row => row.referenceDate === reference)
   const order = [...dataset.models.filter(id => id !== CONSENSUS), CONSENSUS]
-  return <section className="q" aria-labelledby="q2">
-    <div className="q-head"><span className="q-num" aria-hidden="true">2</span><h2 id="q2">How sure are we?</h2></div>
+  return <section className="q" id="q2" aria-labelledby="q2-title">
+    <div className="q-head"><span className="q-num" aria-hidden="true">2</span><h2 id="q2-title" tabIndex={-1}>How sure are we?</h2></div>
     <div className="q-body">
       <div className="status-row"><span className={toneClass[label.tone]}>
         <span className="status-glyph" aria-hidden="true">{glyph[label.tone]}</span>{label.text}</span></div>
+      {label.tone !== 'unknown' && <div className="agree-meter" aria-hidden="true">
+        {(['agree', 'some', 'warn'] as const).map(step => <span key={step} className={step === label.tone ? `agree-step is-on is-${step}` : 'agree-step'}>
+          {step === 'agree' ? 'Agree' : step === 'some' ? 'Some disagreement' : 'Disagree'}</span>)}
+      </div>}
       <p className="lede">{whyAgreementMatters(label.tone, ratio)}</p>
       <details><summary>See each model’s forecast</summary>
         <div className="table-scroll"><table>

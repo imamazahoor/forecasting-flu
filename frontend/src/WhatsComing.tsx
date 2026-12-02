@@ -138,21 +138,26 @@ function OutlookTable({ outlook }: { outlook: Outlook }) {
   </table></div>
 }
 
-const glyph: Record<Trend, string> = { Rising: '↑', Stable: '→', Falling: '↓' }
+export const trendGlyph: Record<Trend, string> = { Rising: '↑', Stable: '→', Falling: '↓' }
+
+/** Headline numbers and trend for the latest week, shared by the top band and section 1. */
+export function outlookSummary(dataset: EDDataset, reference: string, weeks = 2) {
+  const consensus = dataset.forecasts.find(r => r.modelId === CONSENSUS && r.referenceDate === reference && r.horizon === weeks)!
+  const observed = dataset.actuals.find(r => r.date === reference)?.fluPct ?? null
+  const insight = dataset.insights?.find(row => row.origin_week_end === reference && row.horizon === weeks)
+  const trend = trendStatus(insight?.trend, consensus.q50, observed)
+  return { trend, sentence: headline(trend, weeks, consensus.q50, consensus.q975) }
+}
 
 export function WhatsComing({ dataset, reference, revealed, weeks = 2 }: {
   dataset: EDDataset; reference: string; revealed: boolean; weeks?: number
 }) {
   const [showModels, setShowModels] = useState(false)
   const outlook = buildOutlook(dataset, reference, revealed)
-  const focus = outlook.consensus[weeks - 1]
-  const insight = dataset.insights?.find(row => row.origin_week_end === reference && row.horizon === weeks)
-  const trend = trendStatus(insight?.trend, focus.q50, outlook.observed[OBSERVED_WEEKS - 1])
-  return <section className="q" aria-labelledby="q1">
-    <div className="q-head"><span className="q-num" aria-hidden="true">1</span><h2 id="q1">What’s coming?</h2></div>
+  return <section className="q" id="q1" aria-labelledby="q1-title">
+    <div className="q-head"><span className="q-num" aria-hidden="true">1</span><h2 id="q1-title" tabIndex={-1}>What’s coming?</h2></div>
     <div className="q-body">
-      {trend && <div className="status-row"><span className="status"><span className="status-glyph" aria-hidden="true">{glyph[trend]}</span>{trend}</span></div>}
-      <p className="headline">{headline(trend, weeks, focus.q50, focus.q975)}</p>
+      <p className="chart-title">Share of ER visits due to flu, Pennsylvania</p>
       <OutlookChart outlook={outlook} showModels={showModels} revealed={revealed} focus={weeks} />
       <label className="check"><input type="checkbox" checked={showModels} onChange={e => setShowModels(e.target.checked)} />Show each model’s forecast</label>
       <details><summary>Show the numbers behind the chart</summary><OutlookTable outlook={outlook} /></details>
