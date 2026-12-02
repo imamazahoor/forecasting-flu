@@ -93,3 +93,19 @@ test('recommendation reuses the rule-based planning levels', () => {
   // existing sentence logic unchanged
   assert.match(planningInsight(er(100)[1]), /^The stress scenario reaches your planning threshold\. Review contingency planning options\.$/)
 })
+
+import { cdcComparison, trackRecordFacts } from '../src/summary.ts'
+
+test('track record in plain words', () => {
+  const cdc = cdcComparison(dataset.benchmarkCommon)!
+  assert.equal(cdc.text, 'On the same 102 forecasts in the 2025–26 season, our forecast was about as accurate as the CDC’s combined forecast.')
+  assert.ok(cdc.ratio > 0.9 && cdc.ratio < 1)
+  const better = cdcComparison([{ scope: 'PA', season: '2025-26', model: 'Project: Ensemble (average of top 3)', WIS: 0.5, n: 10 }, { scope: 'PA', season: '2025-26', model: 'FluSight-ensemble', WIS: 1, n: 10 }])!
+  assert.match(better.text, /more accurate than/)
+  assert.equal(cdcComparison([]), null)
+  assert.deepEqual(trackRecordFacts(dataset.overallScores, dataset.surgeScores), [
+    'Its forecast error was 38% smaller than simply assuming next week looks like this week.',
+    'The shaded range contained the real value in about 98 of every 100 forecasts.',
+    'During fast rises it was less reliable: the range held the real value in 26 of 28 forecasts.',
+  ])
+})

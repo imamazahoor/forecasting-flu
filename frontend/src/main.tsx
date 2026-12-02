@@ -4,6 +4,7 @@ import { WhatsComing } from './WhatsComing'
 import { HowSure } from './HowSure'
 import { EDTrackRecord } from './EDTrackRecord'
 import { MyER } from './MyER'
+import { Trust } from './Trust'
 import { EconomicExample } from './EconomicExample'
 import { loadEDData, type EDDataset, type EDHorizon } from './data'
 import { displayDate } from './ui'
@@ -65,7 +66,8 @@ function Dashboard({ dataset, tab }: { dataset: EDDataset; tab: TabId }) {
       <HowSure dataset={dataset} reference={reference} />
       <MyER dataset={dataset} reference={reference} horizon={horizon} onHorizon={setHorizon} />
     </>}
-    {tab === 'trust' && <p className="placeholder">Track record and historical replay.</p>}
+    {tab === 'trust' && <Trust dataset={dataset} reference={reference} latest={latest} horizon={horizon}
+      revealed={revealed} onReference={setReference} onReveal={value => setRevealedFor(value ? reference : null)} />}
     {tab === 'updates' && <SurveillancePanel dataset={dataset} reference={reference} />}
     {tab === 'technical' && <>
       <EDTrackRecord dataset={dataset} reference={reference} onReference={setReference}

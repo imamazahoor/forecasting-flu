@@ -140,3 +140,34 @@ export function erRecommendation(byWeek: EDScenario[][]) {
   }
   return { level: null, week: null, text: `No case crosses your threshold in the next ${byWeek.length} weeks. ${planningActions.none}` }
 }
+
+type Row = Record<string, unknown>
+const CONSENSUS_ID = 'Ensemble (average of top 3)'
+const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? v : null
+
+/** Our consensus vs the CDC FluSight ensemble on matched Pennsylvania tasks, 2025–26. */
+export function cdcComparison(rows: Row[] | null | undefined) {
+  const pa = (rows ?? []).filter(r => r.scope === 'PA' && r.season === '2025-26')
+  const ours = pa.find(r => r.model === `Project: ${CONSENSUS_ID}`), cdc = pa.find(r => r.model === 'FluSight-ensemble')
+  const a = num(ours?.WIS), b = num(cdc?.WIS), n = num(ours?.n)
+  if (a == null || b == null || !b || n == null) return null
+  const ratio = a / b
+  const verdict = ratio <= 0.9 ? 'more accurate than' : ratio >= 1.1 ? 'less accurate than' : 'about as accurate as'
+  return { ratio, n, text: `On the same ${n} forecasts in the 2025–26 season, our forecast was ${verdict} the CDC’s combined forecast.` }
+}
+
+/** Consensus error vs a "same as this week" guess, and how often the range held the real value. */
+export function trackRecordFacts(overall: Row[] | null | undefined, surge: Row[] | null | undefined) {
+  const facts: string[] = []
+  const c = (overall ?? []).find(r => r.model === CONSENSUS_ID)
+  const rel = num(c?.['rel WIS']), cov = num(c?.cov95)
+  if (rel != null) {
+    const change = Math.round(Math.abs(1 - rel) * 100)
+    facts.push(`Its forecast error was ${change}% ${rel <= 1 ? 'smaller' : 'larger'} than simply assuming next week looks like this week.`)
+  }
+  if (cov != null) facts.push(`The shaded range contained the real value in about ${Math.round(cov * 100)} of every 100 forecasts.`)
+  const s = (surge ?? []).find(r => r.scope === 'PA' && r.model === CONSENSUS_ID && r.subset === 'Surge')
+  const sc = num(s?.cov95), sn = num(s?.n)
+  if (sc != null && sn) facts.push(`During fast rises it was less reliable: the range held the real value in ${Math.round(sc * sn)} of ${sn} forecasts.`)
+  return facts
+}

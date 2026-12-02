@@ -181,7 +181,6 @@ tbody th { font-weight: 600; }
 .econ { display: grid; gap: .8rem; }
 .econ .inputs { grid-template-columns: repeat(4, minmax(0, 11rem)); }
 .loading { padding: 3rem 0; display: grid; gap: 1rem; }
-.placeholder { padding: 2rem 0; color: var(--grey-500); }
 .footer { color: var(--grey-500); font-size: .9rem; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--rule); margin-top: 1rem; }
 
 @media (max-width: 900px) {
